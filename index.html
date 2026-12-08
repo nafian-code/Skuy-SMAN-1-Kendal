@@ -4868,22 +4868,7 @@ localStorage.setItem('isLoggedIn','true'); localStorage.setItem('userKelas','XI-
             // sheet jadwal belum/tidak punya kolom Guru sendiri (lihat fetchJadwalDariSheet
             // & renderSchedule). Sesuaikan/tambah baris di sini kalau ada guru pengganti
             // atau kode mapel baru — cukup edit di SATU tempat ini, gak usah ubah sheet.
-            const MAP_GURU = {
-                "KK1": "Juniyanto Panca N, S.T.",
-                "KK2": "Warjito, S.Kom.",
-                "KK3": "Warjito, S.Kom.",
-                "Mat": "Nurani, S.Pd., M.Pd.",
-                "Ing": "Aan Triastuti, S.Pd.",
-                "Ind": "Anik Sri Sumarni, S.Pd.",
-                "Sej": "Anis Munandziroh, S.Pd.",
-                "Agm": "Dra. Prapti Hartini",
-                "Pilihan": "Muammar Affandi, S.Pd.",
-                "KIK": "Muammar Affandi, S.Pd.",
-                "JW": "Suharni, S.Pd.",
-                "OR": "Agustina Dewi Krisnawati, S.Pd.",
-                "BK": "Dwi Arinie Handayanie, S.Pd.",
-                "PKn": "Sri Haryanti, S.Pd."
-            };
+            const MAP_GURU = {};   // nama guru diambil dari kolom Guru di sheet
 
             // Kalender akademik sekolah (Tahun Pelajaran 2026/2027), ditranskrip manual dari
             // foto kalender resmi — sama kayak MAP_GURU, sengaja di-hardcode di sini biar gak
