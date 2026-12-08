@@ -3988,7 +3988,7 @@ localStorage.setItem('isLoggedIn','true'); localStorage.setItem('userKelas','XI-
                 <div class="schedule-cards" id="scheduleCards" style="width: 100%;"></div>
 
                 <div class="schedule-grid" id="main-grid" style="width: 100%; display: none;">
-                    <div class="grid-header">Mapel</div>
+                    <div class="grid-header">Mapel / Guru</div>
                     <div class="grid-header">Jam</div>
                     <div class="grid-header">Ruang</div>
                     <div class="grid-column" id="col-mapel"></div>
@@ -5527,7 +5527,7 @@ localStorage.setItem('isLoggedIn','true'); localStorage.setItem('userKelas','XI-
                         let tp = jamRaw.split('-');
                         let jamStart = (tp[0] || "").trim();
                         let jamEnd = (tp[1] || "").trim();
-                        colMapel.innerHTML += `<div class="item-box" style="position: relative;"><button class="btn-delete-row" onclick="deleteRow(${index})">×</button><input class="input-edit" id="edit-mapel-${index}" placeholder="Mapel Baru" value="${item[0]}"></div>`;
+                        colMapel.innerHTML += `<div class="item-box" style="position: relative; flex-direction: column; gap: 6px;"><button class="btn-delete-row" onclick="deleteRow(${index})">×</button><input class="input-edit" id="edit-mapel-${index}" placeholder="Mapel Baru" value="${item[0]}"><input class="input-edit" id="edit-guru-${index}" placeholder="Nama guru" value="${String(item[3] || '').replace(/"/g, '&quot;')}"></div>`;
                         colJam.innerHTML += `<div class="item-box">
                 <input type="time" class="input-edit" id="edit-jam-start-${index}" value="${jamStart}"> 
                 <span style="font-size: calc(10px * var(--fs, 0.92))">s/d</span> 
@@ -5613,14 +5613,14 @@ localStorage.setItem('isLoggedIn','true'); localStorage.setItem('userKelas','XI-
                 const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
                 const dayName = days[currentViewDate.getDay()];
                 const tempJadwal = [];
-                const mapelInputs = document.querySelectorAll('#col-mapel .input-edit');
+                const mapelInputs = document.querySelectorAll('#col-mapel [id^="edit-mapel-"]');
                 mapelInputs.forEach((_, index) => {
                     const m = document.getElementById(`edit-mapel-${index}`).value;
                     let js = document.getElementById(`edit-jam-start-${index}`).value.replace(':', '.');
                     let je = document.getElementById(`edit-jam-end-${index}`).value.replace(':', '.');
                     const r = document.getElementById(`edit-ruang-${index}`).value;
                     if (m.trim() !== "") {
-                        tempJadwal.push([m, `${js} - ${je}`, r]);
+                        tempJadwal.push([m, `${js} - ${je}`, r, document.getElementById(`edit-guru-${index}`).value.trim()]);
                     }
                 });
                 jadwalData[currentWeekType][dayName] = tempJadwal;
@@ -5657,7 +5657,20 @@ localStorage.setItem('isLoggedIn','true'); localStorage.setItem('userKelas','XI-
                 renderSchedule();
             }
 
-            async function saveJadwal() { saveTemporarily(); localStorage.setItem('savedJadwal', JSON.stringify(jadwalData)); toggleEditMode(); return;
+            async function saveJadwal() { 
+                saveTemporarily();
+                const rows = [];
+                ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'].forEach(h =>
+                    (jadwalData.m1[h] || []).forEach(x => rows.push([h, x[0], x[1], x[2] || '', x[3] || ''])));
+                try {
+                    const res = await (await fetch("https://script.google.com/macros/s/AKfycbxTq0Ergln2k8w9s8EYOqqYrJrc6YwUZPVlfbUCyGHdmGoNVbZfgBLjchSfBc5R0uxchg/exec", { method: 'POST', body: JSON.stringify({ jadwal: rows }) })).json();
+                    if (!res.ok) throw new Error('ditolak');
+                    localStorage.setItem('savedJadwal', JSON.stringify(jadwalData));
+                    toggleEditMode();
+                } catch (e) {
+                    showAlert('Gagal Menyimpan', 'Jadwal belum masuk ke sheet. Cek internet dan Apps Script.');
+                }
+                return;
                 saveTemporarily();
                 const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
                 const dayName = days[currentViewDate.getDay()];
