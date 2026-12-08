@@ -5662,13 +5662,26 @@ localStorage.setItem('isLoggedIn','true'); localStorage.setItem('userKelas','XI-
                 const rows = [];
                 ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'].forEach(h =>
                     (jadwalData.m1[h] || []).forEach(x => rows.push([h, x[0], x[1], x[2] || '', x[3] || ''])));
+                const tombol = document.querySelectorAll('[onclick="saveJadwal()"]');
+                const teks = Array.from(tombol, t => t.textContent);
+                const kunci = [document.getElementById('edit-controls'), document.getElementById('main-grid'), ...tombol];
+                const label = v => tombol.forEach(t => t.textContent = v);
+                if (kunci[0].style.pointerEvents === 'none') return;
+                kunci.forEach(el => { el.style.pointerEvents = 'none'; el.style.opacity = '0.6'; });
+                label('⏳ MENYIMPAN...');
                 try {
                     const res = await (await fetch("https://script.google.com/macros/s/AKfycbxTq0Ergln2k8w9s8EYOqqYrJrc6YwUZPVlfbUCyGHdmGoNVbZfgBLjchSfBc5R0uxchg/exec", { method: 'POST', body: JSON.stringify({ jadwal: rows }) })).json();
                     if (!res.ok) throw new Error('ditolak');
                     localStorage.setItem('savedJadwal', JSON.stringify(jadwalData));
+                    label('✓ TERSIMPAN');
+                    await new Promise(r => setTimeout(r, 700));
+                    backupJadwal = JSON.parse(JSON.stringify(jadwalData));   // biar gak balik ke data lama
                     toggleEditMode();
                 } catch (e) {
                     showAlert('Gagal Menyimpan', 'Jadwal belum masuk ke sheet. Cek internet dan Apps Script.');
+                } finally {
+                    kunci.forEach(el => { el.style.pointerEvents = ''; el.style.opacity = ''; });
+                    tombol.forEach((t, i) => t.textContent = teks[i]);
                 }
                 return;
                 saveTemporarily();
